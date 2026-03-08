@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+<title>JARVIS AI System</title>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+<style>
+
+body{
+margin:0;
+font-family:Arial;
+background:#010c18;
+color:#00ffff;
+}
+
+h1{
+text-align:center;
+padding:20px;
+font-size:40px;
+}
+
+.dashboard{
+display:grid;
+grid-template-columns:1fr 1fr 1fr;
+gap:20px;
+padding:30px;
+}
+
+.panel{
+background:#011c2f;
+padding:20px;
+border-radius:10px;
+border:1px solid #00ffff;
+}
+
+input,select,button{
+width:100%;
+padding:10px;
+margin-top:10px;
+background:black;
+color:#00ffff;
+border:1px solid #00ffff;
+}
+
+button{
+cursor:pointer;
+font-weight:bold;
+}
+
+canvas{
+margin-top:20px;
+background:#021a2e;
+padding:10px;
+}
+
+#globe{
+width:300px;
+height:300px;
+margin:auto;
+}
+
+.result{
+font-size:22px;
+margin-top:20px;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<h1>  SALARY PREDICTION JARVIS DASHBOARD</h1>
+
+<div class="dashboard">
+
+<!-- LEFT PANEL -->
+
+<div class="panel">
+
+<h2>Salary Prediction</h2>
+
+<form id="predictForm" action="/predict" method="post">
+
+<input type="number" name="age" placeholder="Age" required>
+
+<select name="gender">
+<option value="0">Female</option>
+<option value="1">Male</option>
+</select>
+
+<select name="education">
+<option value="0">Bachelor</option>
+<option value="1">Master</option>
+<option value="2">PhD</option>
+</select>
+
+<input type="number" name="experience" placeholder="Experience" required>
+
+<input type="number" name="job" placeholder="Job Code" required>
+
+<button type="submit">Run  Prediction</button>
+
+<button type="button" onclick="startVoice()">🎙 Voice Command</button>
+
+</form>
+
+<div class="result" id="result">{{ prediction_text }}</div>
+
+</div>
+
+<!-- CENTER PANEL -->
+
+<div class="panel">
+
+<h2>Salary Analytics</h2>
+
+<canvas id="salaryChart"></canvas>
+<canvas id="trendChart"></canvas>
+
+</div>
+
+<!-- RIGHT PANEL -->
+
+<div class="panel">
+
+<h2>Global Network</h2>
+
+<div id="globe"></div>
+
+</div>
+
+</div>
+
+<script>
+
+const salaryText="{{ prediction_text }}"
+
+if(salaryText){
+
+let salary=parseFloat(salaryText.replace(/[^0-9]/g,''))
+
+const ctx=document.getElementById("salaryChart")
+
+new Chart(ctx,{
+type:'bar',
+data:{
+labels:["Prediction"],
+datasets:[{
+label:"Salary",
+data:[salary],
+borderWidth:2
+}]
+}
+})
+
+const ctx2=document.getElementById("trendChart")
+
+new Chart(ctx2,{
+type:'line',
+data:{
+labels:["2019","2020","2021","2022","2023","2024"],
+datasets:[{
+label:"AI Salary Trend",
+data:[30000,40000,50000,60000,65000,salary],
+tension:0.4
+}]
+}
+})
+
+}
+
+</script>
+
+<script>
+
+const scene=new THREE.Scene()
+
+const camera=new THREE.PerspectiveCamera(
+75,
+300/300,
+0.1,
+1000
+)
+
+const renderer=new THREE.WebGLRenderer({alpha:true})
+
+renderer.setSize(300,300)
+
+document.getElementById("globe").appendChild(renderer.domElement)
+
+const geometry=new THREE.SphereGeometry(5,32,32)
+
+const material=new THREE.MeshBasicMaterial({
+color:0x00ffff,
+wireframe:true
+})
+
+const globe=new THREE.Mesh(geometry,material)
+
+scene.add(globe)
+
+camera.position.z=10
+
+function animate(){
+
+requestAnimationFrame(animate)
+
+globe.rotation.y+=0.01
+globe.rotation.x+=0.003
+
+renderer.render(scene,camera)
+
+}
+
+animate()
+
+</script>
+
+<script>
+
+function speak(text){
+
+let speech=new SpeechSynthesisUtterance(text)
+
+speech.lang="en-US"
+
+window.speechSynthesis.speak(speech)
+
+}
+
+function startVoice(){
+
+const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition
+
+const recognition=new SpeechRecognition()
+
+recognition.lang="en-US"
+
+recognition.start()
+
+recognition.onresult=function(event){
+
+let command=event.results[0][0].transcript.toLowerCase()
+
+alert("Command: "+command)
+
+if(command.includes("predict salary")){
+
+speak("Running salary prediction")
+
+document.getElementById("predictForm").submit()
+
+}
+
+else{
+
+speak("Command not recognized")
+
+}
+
+}
+
+}
+
+</script>
+
+</body>
+</html>
